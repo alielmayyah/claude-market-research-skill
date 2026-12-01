@@ -1,0 +1,725 @@
+<!--
+  Generic template for the market-research skill.
+  Fill every {{PLACEHOLDER}} and every block marked REPLACE.
+    {{PRODUCT}}   product name           {{CATEGORY}}  product category, e.g. "food delivery"
+    {{DATE}}      as-of date             {{N}}         number of competitors reviewed
+  Images: img/<key>-icon.png and img/<key>-1.jpg ... (scripts/fetch_appstore_media.js).
+-->
+<title>{{PRODUCT}} Market Research</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky brand bar + theme switch, hero, then: competitors (icons, features, all screenshots), checklist, {{PRODUCT}} screen mockups, core flows, feature modules with live examples */
+:root {
+  /* REPLACE: brand colors */ --brand-orange: #FE8601;
+  --brand-indigo: #303683;
+  --bg: #F6F6FB;
+  --surface: #FFFFFF;
+  --surface-2: #EEEFF8;
+  --fg: #181A38;
+  --muted: #5A5D7D;
+  --line: #E0E1EE;
+  --orange-ink: #B45700;
+  --orange-soft: #FFE8CF;
+  --indigo: #303683;
+  --indigo-ink: #303683;
+  --indigo-soft: #DCDEF3;
+  --logo-spark: #303683;
+  --hero-bg: #303683;
+  --hero-fg: #FFFFFF;
+  --hero-muted: #C9CBF0;
+  --good: #1F8A4C;
+  --good-soft: #DDF3E4;
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D0E1E; --surface: #161830; --surface-2: #1F2240; --fg: #ECEDF8; --muted: #A2A5C8;
+    --line: #2A2D4E; --orange-ink: #FFA23F; --orange-soft: #3B260F;
+    --indigo: #7C83E3; --indigo-ink: #B0B4F5; --indigo-soft: #282C5E;
+    --logo-spark: #FFFFFF; --hero-bg: #1B1E45; --hero-fg: #FFFFFF; --hero-muted: #B6B9E8;
+    --good: #5FD08F; --good-soft: #163626;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D0E1E; --surface: #161830; --surface-2: #1F2240; --fg: #ECEDF8; --muted: #A2A5C8;
+  --line: #2A2D4E; --orange-ink: #FFA23F; --orange-soft: #3B260F;
+  --indigo: #7C83E3; --indigo-ink: #B0B4F5; --indigo-soft: #282C5E;
+  --logo-spark: #FFFFFF; --hero-bg: #1B1E45; --hero-fg: #FFFFFF; --hero-muted: #B6B9E8;
+  --good: #5FD08F; --good-soft: #163626;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.015em; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.inner { width: 100%; padding-inline: clamp(0px, 2vw, 32px); }
+.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--brand-orange); outline-offset: 2px; }
+
+/* Top bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .inner { display: flex; align-items: center; gap: 1rem; padding-block: 0.6rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--fg); text-decoration: none; }
+.brand svg { width: 38px; height: auto; color: var(--logo-spark); }
+.nav { display: flex; gap: 0.2rem; flex-wrap: wrap; flex: 1; min-width: 0; }
+.nav a { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 0.3rem 0.6rem; border-radius: 8px; }
+.nav a:hover { color: var(--fg); background: var(--surface-2); }
+.theme { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--surface-2); gap: 2px; }
+.theme button { font: 600 0.8rem var(--font-body); border: 0; background: transparent; color: var(--muted); padding: 0.35rem 0.7rem; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+.theme button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+.theme .i { width: 14px; height: 14px; }
+@media (max-width: 760px) { .nav { display: none; } .bar .inner { justify-content: space-between; } }
+
+/* Hero */
+.hero { background: var(--hero-bg); color: var(--hero-fg); }
+.hero .inner { padding-block: 2.5rem; display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; }
+.hero-logo { width: clamp(84px, 10vw, 128px); height: auto; color: #FFFFFF; flex: none; }
+.hero-text { flex: 1; min-width: 260px; display: grid; gap: 0.6rem; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.hero .eyebrow { color: var(--brand-orange); }
+.hero h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.1; }
+.hero p { color: var(--hero-muted); max-width: 60ch; }
+.platforms { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+.plat { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: var(--hero-fg); border-radius: 10px; padding: 0.4rem 0.8rem 0.4rem 0.55rem; font-weight: 600; font-size: 0.88rem; }
+.plat svg { width: 22px; height: 22px; flex: none; }
+
+/* Sections */
+main .inner { display: grid; gap: 3.5rem; padding-block: 3rem 4rem; }
+section { display: grid; gap: 1.25rem; scroll-margin-top: 80px; min-width: 0; }
+.sec-head { display: grid; gap: 0.4rem; max-width: 72ch; }
+.sec-head .eyebrow { color: var(--orange-ink); }
+.sec-head h2 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.sec-head p { color: var(--muted); }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+/* Competitor rows */
+.comp-list { display: grid; gap: 1rem; }
+.crow { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1.5rem; align-items: center; }
+@media (max-width: 960px) { .crow { grid-template-columns: 1fr; } }
+.cinfo { display: grid; gap: 0.8rem; min-width: 0; }
+.chead { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+.appicon { width: 60px; height: 60px; border-radius: 14px; border: 1px solid var(--line); flex: none; object-fit: cover; background: #fff; }
+.appicon.mono { display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: #fff; background: var(--muted); }
+.chead h3 { font-size: 1.25rem; }
+.chead h3 a { color: var(--fg); text-decoration: none; }
+.chead h3 a:hover { text-decoration: underline; }
+.tag { font-size: 0.8rem; color: var(--muted); display: block; }
+.count { margin-left: auto; text-align: right; font-size: 0.75rem; color: var(--muted); }
+.count b { display: block; font-family: var(--font-display); font-size: 1.4rem; color: var(--orange-ink); line-height: 1.1; }
+.os { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.os span { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.04em; background: var(--indigo-soft); color: var(--indigo-ink); padding: 0.12rem 0.45rem; border-radius: 5px; }
+.flist { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.35rem 1rem; }
+.flist li { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.87rem; line-height: 1.45; }
+.flist li .ib { width: 26px; height: 26px; border-radius: 7px; background: var(--orange-soft); color: var(--orange-ink); display: grid; place-items: center; flex: none; }
+.flist li .ib .i { width: 15px; height: 15px; }
+.flist li span { padding-top: 0.2rem; }
+.shots { display: flex; gap: 0.8rem; overflow-x: auto; padding: 0.4rem 0.2rem 0.7rem; scroll-snap-type: x mandatory; min-width: 0; }
+.shots button { flex: 0 0 auto; width: clamp(120px, 11vw, 160px); padding: 5px; border-radius: 20px; background: var(--fg); border: 0; cursor: zoom-in; scroll-snap-align: start; box-shadow: 0 6px 18px rgba(24,26,56,0.18); transition: transform 0.2s; }
+.shots button:hover { transform: translateY(-4px); }
+.shots img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.noshot { border: 2px dashed var(--line); border-radius: 18px; padding: 2rem 1rem; text-align: center; color: var(--muted); font-size: 0.88rem; }
+@media (prefers-reduced-motion: reduce) { .shots button { transition: none; } .shots button:hover { transform: none; } }
+
+/* Checklist */
+.heat-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0.6rem; }
+table.heat { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 680px; font-size: 0.86rem; }
+.heat th { font-family: var(--font-display); font-weight: 600; font-size: 0.82rem; text-align: center; padding: 0.4rem; }
+.heat th .thicon { width: 32px; height: 32px; border-radius: 8px; display: block; margin: 0 auto 0.3rem; border: 1px solid var(--line); background: #fff; }
+.heat th.feat { text-align: left; }
+.heat td { text-align: center; border-radius: 7px; height: 36px; }
+.heat td.feat { text-align: left; font-weight: 600; white-space: nowrap; }
+.heat td.feat div { display: flex; align-items: center; gap: 0.5rem; }
+.heat td.feat .i { color: var(--orange-ink); width: 16px; height: 16px; }
+.heat td.y { background: var(--indigo); color: var(--surface); font-weight: 700; }
+.heat td.n { background: var(--surface-2); color: var(--muted); }
+
+/* Phone mockups */
+.mocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.5rem 1.25rem; }
+.mock { display: grid; gap: 0.9rem; justify-items: center; align-content: start; }
+.mock h3 { font-size: 1rem; justify-self: start; }
+.phone { width: 100%; max-width: 270px; aspect-ratio: 9 / 18.5; border-radius: 34px; background: #0E0F20; padding: 9px; box-shadow: 0 14px 34px rgba(24,26,56,0.22); }
+.scr { --s-bg: #FFFFFF; --s-fg: #181A38; --s-mut: #6A6D8C; --s-line: #E6E7F0; --s-soft: #F3F3F9; height: 100%; border-radius: 26px; background: var(--s-bg); color: var(--s-fg); overflow: hidden; display: flex; flex-direction: column; font-size: 11px; line-height: 1.35; position: relative; }
+.sb { display: flex; justify-content: space-between; padding: 8px 16px 4px; font-weight: 700; font-size: 10px; }
+.sbody { padding: 6px 14px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.s-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; line-height: 1.2; }
+.s-sub { color: var(--s-mut); font-size: 10.5px; }
+.s-btn { border-radius: 10px; padding: 9px 10px; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; font-size: 11px; border: 1px solid var(--s-line); background: #fff; color: var(--s-fg); }
+.s-btn svg { width: 15px; height: 15px; flex: none; }
+.s-btn.pri { background: var(--brand-orange); border-color: var(--brand-orange); color: #1C1206; }
+.s-btn.dark { background: #000; border-color: #000; color: #fff; }
+.s-btn.ind { background: var(--brand-indigo); border-color: var(--brand-indigo); color: #fff; }
+.s-div { display: flex; align-items: center; gap: 6px; color: var(--s-mut); font-size: 9.5px; }
+.s-div::before, .s-div::after { content: ""; flex: 1; height: 1px; background: var(--s-line); }
+.otp { display: flex; gap: 8px; justify-content: center; }
+.otp span { width: 42px; height: 50px; border-radius: 10px; border: 1.5px solid var(--s-line); display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; background: var(--s-soft); }
+.otp span.f { border-color: var(--brand-indigo); background: #fff; }
+.otp span.c { border-color: var(--brand-orange); box-shadow: 0 0 0 3px rgba(254,134,1,0.18); background: #fff; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: auto; }
+.keypad span { background: var(--s-soft); border-radius: 8px; padding: 7px 0; text-align: center; font-weight: 700; font-size: 13px; }
+.s-search { display: flex; align-items: center; gap: 6px; border: 1px solid var(--s-line); border-radius: 10px; padding: 7px 9px; color: var(--s-mut); }
+.s-search .i { width: 13px; height: 13px; }
+.chips { display: flex; gap: 5px; flex-wrap: nowrap; overflow: hidden; }
+.chips span { white-space: nowrap; padding: 4px 8px; border-radius: 99px; background: var(--s-soft); font-weight: 600; font-size: 9.5px; }
+.chips span.on { background: var(--brand-indigo); color: #fff; }
+.cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.pcard { border: 1px solid var(--s-line); border-radius: 10px; overflow: hidden; }
+.pimg { height: 62px; display: grid; place-items: center; }
+.pimg svg { width: 26px; height: 26px; stroke: rgba(255,255,255,0.9); }
+.pcard div.t { padding: 5px 6px 6px; display: grid; gap: 1px; }
+.pcard b { font-size: 10px; }
+.pcard em { font-style: normal; color: #B45700; font-weight: 700; font-size: 10.5px; }
+.tchip { display: inline-flex; align-items: center; gap: 3px; font-size: 8.5px; font-weight: 700; color: #C0392B; }
+.tchip .i { width: 10px; height: 10px; }
+.hero-img { height: 120px; border-radius: 12px; background: linear-gradient(135deg, var(--brand-indigo), #6B71C9); display: grid; place-items: center; position: relative; }
+.hero-img svg { width: 40px; height: 40px; stroke: rgba(255,255,255,0.85); }
+.hero-img .ph { position: absolute; left: 8px; bottom: 6px; color: #fff; font-size: 9px; opacity: 0.85; }
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.kv div { background: var(--s-soft); border-radius: 8px; padding: 6px 8px; display: grid; gap: 1px; }
+.kv small { color: var(--s-mut); font-size: 9px; }
+.kv b { font-size: 13px; font-family: var(--font-display); }
+.kv b.or { color: #B45700; }
+.bidsheet { margin-top: auto; border-top: 1px solid var(--s-line); padding-top: 8px; display: grid; gap: 7px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--s-line); border-radius: 10px; padding: 4px; }
+.stepper span { width: 26px; height: 26px; border-radius: 7px; background: var(--s-soft); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.stepper b { font-family: var(--font-display); font-size: 15px; }
+.toggle { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 600; }
+.toggle i { width: 28px; height: 16px; border-radius: 99px; background: var(--brand-orange); position: relative; }
+.toggle i::after { content: ""; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.alert { display: flex; gap: 5px; align-items: center; background: #FDECEC; color: #B42318; border-radius: 8px; padding: 5px 7px; font-size: 9.5px; font-weight: 600; }
+.alert .i { width: 12px; height: 12px; }
+.live { flex: 1; background: radial-gradient(circle at 50% 35%, #6B71C9, #1B1E45 70%); position: relative; color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 30px 12px 12px; }
+.live .top { display: flex; justify-content: space-between; align-items: center; font-size: 10px; }
+.live .lv { background: #E5484D; padding: 2px 6px; border-radius: 5px; font-weight: 800; letter-spacing: 0.04em; }
+.live .vw { display: inline-flex; gap: 3px; align-items: center; background: rgba(0,0,0,0.35); padding: 2px 6px; border-radius: 5px; }
+.live .vw .i { width: 11px; height: 11px; }
+.live .host { position: absolute; top: 34%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.18); display: grid; place-items: center; }
+.live .host .i { width: 30px; height: 30px; }
+.chat { display: grid; gap: 4px; font-size: 9.5px; }
+.chat p { background: rgba(0,0,0,0.3); padding: 3px 7px; border-radius: 8px; width: fit-content; max-width: 85%; }
+.chat p b { color: #FFC37A; }
+.lot { background: rgba(255,255,255,0.95); color: #181A38; border-radius: 12px; padding: 7px 8px; display: grid; gap: 5px; }
+.lot .row { display: flex; justify-content: space-between; align-items: center; }
+.lot .row b { font-size: 11px; }
+.lot .row em { font-style: normal; font-family: var(--font-display); font-weight: 700; color: #B45700; }
+.lot .tm { font-family: var(--font-mono); font-weight: 700; color: #C0392B; font-size: 10px; }
+.bal { background: linear-gradient(135deg, var(--brand-indigo), #4A50A8); color: #fff; border-radius: 12px; padding: 10px; display: grid; gap: 2px; }
+.bal small { opacity: 0.8; font-size: 9.5px; }
+.bal b { font-family: var(--font-display); font-size: 20px; }
+.bal .held { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9.5px; background: rgba(255,255,255,0.14); padding: 4px 6px; border-radius: 6px; }
+.txn { display: grid; gap: 4px; }
+.txn div { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--s-line); padding-bottom: 4px; }
+.txn .ic { width: 24px; height: 24px; border-radius: 7px; background: var(--s-soft); display: grid; place-items: center; flex: none; }
+.txn .ic .i { width: 13px; height: 13px; }
+.txn span { flex: 1; display: grid; }
+.txn span small { color: var(--s-mut); font-size: 9px; }
+.txn em { font-style: normal; font-weight: 700; font-size: 10.5px; }
+.txn em.pos { color: #1F8A4C; } .txn em.neg { color: #C0392B; }
+.s-tabs { display: flex; border-top: 1px solid var(--s-line); padding: 6px 4px 8px; justify-content: space-around; color: var(--s-mut); font-size: 8.5px; font-weight: 600; }
+.s-tabs span { display: grid; justify-items: center; gap: 2px; }
+.s-tabs span.on { color: var(--brand-orange); }
+.s-tabs .i { width: 15px; height: 15px; }
+.ncard { display: flex; gap: 7px; align-items: flex-start; border: 1px solid var(--s-line); border-radius: 10px; padding: 7px; }
+.ncard .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.ncard .ic .i { width: 15px; height: 15px; }
+.ncard span { display: grid; gap: 1px; }
+.ncard small { color: var(--s-mut); font-size: 9px; }
+.callouts { width: 100%; display: grid; gap: 0.4rem; }
+.callouts li { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.45; }
+.callouts .num { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-orange); color: #1C1206; font: 700 0.72rem var(--font-mono); display: grid; place-items: center; flex: none; margin-top: 1px; }
+.seenin { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--muted); justify-self: start; flex-wrap: wrap; }
+.seenin .seenicon { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+
+/* Flows */
+.flows { display: grid; gap: 1.25rem; }
+.flow { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; display: grid; gap: 1rem; min-width: 0; }
+.flow h3 { font-size: 1.05rem; display: flex; align-items: center; gap: 0.5rem; }
+.flow h3 .i { color: var(--orange-ink); }
+.steps { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
+.step { flex: 1 1 170px; min-width: 0; background: var(--surface-2); border-radius: 14px; padding: 0.9rem; display: grid; gap: 0.45rem; align-content: start; }
+.step .top { display: flex; align-items: center; justify-content: space-between; }
+.step .n { width: 24px; height: 24px; border-radius: 50%; background: var(--brand-orange); color: #1C1206; font: 700 0.75rem var(--font-mono); display: grid; place-items: center; }
+.step .big { width: 38px; height: 38px; border-radius: 10px; background: var(--orange-soft); color: var(--orange-ink); display: grid; place-items: center; }
+.step .big .i { width: 20px; height: 20px; }
+.step b { font-size: 0.92rem; }
+.step small { font-size: 0.76rem; color: var(--muted); font-family: var(--font-mono); line-height: 1.45; }
+.step.alt { background: var(--indigo-soft); }
+.step.alt .n { background: var(--indigo); color: var(--surface); }
+.step.alt .big { background: var(--surface); color: var(--indigo-ink); }
+.step .viz { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.mini-otp { display: flex; gap: 5px; }
+.mini-otp span { width: 28px; height: 32px; border-radius: 7px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font: 700 0.95rem var(--font-display); }
+.mini-otp span.c { border-color: var(--brand-orange); }
+.logo-pill { width: 32px; height: 32px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; color: var(--fg); }
+.logo-pill svg { width: 17px; height: 17px; }
+.logo-pill .i { width: 16px; height: 16px; }
+.arrow { flex: 0 0 auto; align-self: center; color: var(--muted); }
+@media (max-width: 700px) { .arrow { display: none; } }
+
+/* Modules */
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.mod { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.mod header { display: flex; align-items: center; gap: 0.7rem; padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--line); }
+.mod header .ico { width: 34px; height: 34px; border-radius: 9px; background: var(--orange-soft); color: var(--orange-ink); display: grid; place-items: center; flex: none; }
+.mod header h3 { font-size: 1rem; }
+.mod header .cnt { margin-left: auto; font: 500 0.72rem var(--font-mono); color: var(--muted); }
+.ex { background: var(--surface-2); padding: 0.85rem 1.1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; border-bottom: 1px solid var(--line); min-height: 64px; }
+.ex .lbl { width: 100%; font: 500 0.66rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.xb { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 0.35rem 0.6rem; font-size: 0.8rem; font-weight: 600; }
+.xb svg { width: 15px; height: 15px; flex: none; }
+.xb.or { background: var(--brand-orange); border-color: var(--brand-orange); color: #1C1206; }
+.xb.in { background: var(--indigo); border-color: var(--indigo); color: var(--surface); }
+.xb.gd { background: var(--good-soft); border-color: transparent; color: var(--good); }
+.xs { color: var(--muted); }
+.xs .i { width: 14px; height: 14px; }
+.mod ul { padding: 0.8rem 1.1rem 1rem; display: grid; gap: 0.6rem; }
+.mod li { display: flex; gap: 0.6rem; align-items: flex-start; }
+.mod li .ib { width: 28px; height: 28px; border-radius: 8px; background: var(--indigo-soft); color: var(--indigo-ink); display: grid; place-items: center; flex: none; }
+.mod li .ib .i { width: 15px; height: 15px; }
+.mod li div { display: grid; gap: 0.1rem; min-width: 0; }
+.mod li b { font-weight: 600; font-size: 0.88rem; }
+.mod li small { color: var(--muted); font-size: 0.76rem; font-family: var(--font-mono); line-height: 1.45; }
+
+/* Lightbox */
+.lb { position: fixed; inset: 0; z-index: 50; background: rgba(8,9,22,0.88); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.lb img { max-height: 86vh; max-width: 100%; border-radius: 22px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+.lb .x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 16px); right: calc(env(safe-area-inset-right, 0px) + 16px); }
+.lb .pv { position: absolute; left: calc(env(safe-area-inset-left, 0px) + 16px); top: 50%; }
+.lb .nx { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 16px); top: 50%; }
+.lb button { font: 600 0.9rem var(--font-body); background: #fff; color: #181A38; border: 0; border-radius: 10px; padding: 0.5rem 0.9rem; cursor: pointer; }
+.lb p { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); left: 0; right: 0; text-align: center; color: #fff; font-size: 0.85rem; }
+
+/* Letter badge when a competitor has no icon */
+.lbadge { display: inline-grid; place-items: center; background: var(--brand-indigo); color: #fff; font-family: var(--font-display); font-weight: 700; }
+.heat th .lbadge { font-size: 0.9rem; }
+.seenin .lbadge { font-size: 0.7rem; }
+
+footer { border-top: 1px solid var(--line); }
+footer .inner { padding-block: 1.4rem; color: var(--muted); font-size: 0.82rem; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- REPLACE: logo paths -->
+  <symbol id="logo" viewBox="0 0 86 65">
+    <rect x="18" y="4" width="57" height="57" rx="16" style="fill:var(--brand-orange)"/>
+    <circle cx="46.5" cy="32.5" r="12" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<header class="bar gutter">
+  <div class="inner">
+    <a class="brand" href="#top"><svg viewBox="0 0 86 65" aria-hidden="true"><use href="#logo"/></svg>{{PRODUCT}}</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#competitors">Competitors</a><a href="#checklist">Checklist</a><a href="#mockups">Screen mockups</a><a href="#flows">Core flows</a><a href="#features">Features</a>
+    </nav>
+    <div class="theme" role="group" aria-label="Color theme">
+      <button type="button" id="th-light" data-mode="light" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light</button>
+      <button type="button" id="th-dark" data-mode="dark" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark</button>
+      <button type="button" id="th-auto" data-mode="auto" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Auto</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero gutter" id="top">
+  <div class="inner">
+    <svg class="hero-logo" viewBox="0 0 86 65" role="img" aria-label="{{PRODUCT}} logo"><use href="#logo"/></svg>
+    <div class="hero-text">
+      <span class="eyebrow">Phase 1 · Competitor features</span>
+      <h1>What {{CATEGORY}} apps do, and what {{PRODUCT}} needs</h1>
+      <p>Features and real screens from {{N}} {{CATEGORY}} apps, {{PRODUCT}} screen mockups, the two core flows, and every feature {{PRODUCT}} should build.</p>
+      <div class="platforms" aria-label="{{PRODUCT}} platforms" id="plats"></div>
+    </div>
+  </div>
+</div>
+
+<main class="gutter">
+  <div class="inner">
+
+    <section id="competitors">
+      <div class="sec-head">
+        <span class="eyebrow">Competitors</span>
+        <h2>Key features and screens of each app</h2>
+        <p>Screenshots come from each app's App Store page. Scroll sideways for more, and tap one to enlarge it.</p>
+      </div>
+      <div class="comp-list" id="comps"></div>
+    </section>
+
+    <section id="checklist">
+      <div class="sec-head">
+        <span class="eyebrow">Feature checklist</span>
+        <h2>Who has what</h2>
+      </div>
+      <div class="heat-wrap"><table class="heat" id="heat"></table></div>
+      <p class="note">Based on each app’s website, store listing and screenshots. Mark anything not checked hands-on.</p>
+    </section>
+
+    <section id="mockups">
+      <div class="sec-head">
+        <span class="eyebrow">Screen mockups</span>
+        <h2>Key {{PRODUCT}} screens, built from what works in competitors</h2>
+        <p>Low-detail mockups in {{PRODUCT}} colors. The numbers match the notes under each phone. Example content only.</p>
+      </div>
+      <div class="mocks" id="mocks"></div>
+    </section>
+
+    <section id="flows">
+      <div class="sec-head">
+        <span class="eyebrow">How it works</span>
+        <h2>The two core flows</h2>
+        <p>Sign-up comes first, then the product’s core action. Orange steps happen in the app; indigo steps happen on the server.</p>
+      </div>
+      <div class="flows" id="flowwrap"></div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <span class="eyebrow">{{PRODUCT}} features</span>
+        <h2>Features to build, by module</h2>
+        <p>Each module shows a small example of what the user sees, then each feature with a short technical note.</p>
+      </div>
+      <div class="mods" id="mods"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="gutter"><div class="inner">{{PRODUCT}} · Phase 1 · {{DATE}} · Competitor screenshots and icons belong to their owners and are shown for research.</div></footer>
+
+<script>
+/* ---------- Theme ---------- */
+(function () {
+  const root = document.documentElement;
+  const btns = document.querySelectorAll('.theme button');
+  function apply(mode) {
+    if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+    else root.removeAttribute('data-theme');
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  }
+  let saved = 'auto';
+  try { saved = localStorage.getItem('research-theme') || 'auto'; } catch (e) {}
+  apply(saved);
+  btns.forEach(b => b.addEventListener('click', () => {
+    apply(b.dataset.mode);
+    try { localStorage.setItem('research-theme', b.dataset.mode); } catch (e) {}
+  }));
+})();
+
+/* ---------- Icons ---------- */
+const P = {
+  live: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
+  gavel: '<path d="M14 4l6 6M10 8l6 6M12 6l-6 6 4 4 6-6M4 20h8"/>',
+  auto: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  shield: '<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/>',
+  id: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/>',
+  camera: '<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>',
+  truck: '<path d="M1 6h13v10H1zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+  star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',
+  heart: '<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
+  gift: '<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zM12 8s2-5 4.5-3.5S15 8 12 8z"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  wallet: '<path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4v4"/><circle cx="16.5" cy="13.5" r="1.3"/>',
+  tag: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  doc: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
+  share: '<path d="M4 12v8h16v-8M12 3v12M7 8l5-5 5 5"/>',
+  filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+  lock: '<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3"/>',
+  finger: '<path d="M12 11v4M8.5 7.5A5 5 0 0 1 17 11v2.5M7 11v1.5a8 8 0 0 0 2 5.3M17 16.5a8 8 0 0 1-1.5 3.5M12 19v2"/><path d="M5 9a8 8 0 0 1 14 0"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 6l10 7 10-7"/>',
+  broadcast: '<circle cx="12" cy="12" r="1.5"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+  check: '<path d="M5 12l5 5L20 7"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  spark: '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  clip: '<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-4"/>',
+  flag: '<path d="M4 21V4h13l-2 4 2 4H4"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  server: '<rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5z"/>',
+  log: '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  arrowR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 19.4 9H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 2z"/>',
+};
+const ic = (k, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${P[k] || P.check}</svg>`;
+const GOOGLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
+const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.6 12.7c0-2.5 2.1-3.7 2.2-3.8-1.2-1.7-3-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM15 5.2c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.3-.6 3-1.3z"/></svg>';
+const FLUTTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#54C5F8" d="M14.2 1.5 3.4 12.3l3.3 3.3L20.8 1.5z"/><path fill="#54C5F8" d="M14.2 11.4 8.4 17.2l3.3 3.3 8.9-9.1z"/><path fill="#29B6F6" d="M11.7 20.5 15 23.8h5.6l-5.6-5.6z"/><path fill="#01579B" d="M8.4 17.2l3.3 3.3 3.3-2.3-3.3-3.3z"/></svg>';
+const ANDROID = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3DDC84" d="M5 10h14v8.5a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 18.5z"/><path fill="#3DDC84" d="M5 9a7 7 0 0 1 14 0z"/><circle cx="9" cy="6.6" r="0.9" fill="#1B1E45"/><circle cx="15" cy="6.6" r="0.9" fill="#1B1E45"/><path d="M7.2 2.6 8.6 4.6M16.8 2.6 15.4 4.6" stroke="#3DDC84" stroke-width="1.3" stroke-linecap="round"/><rect x="2" y="10.5" width="2.2" height="6.5" rx="1.1" fill="#3DDC84"/><rect x="19.8" y="10.5" width="2.2" height="6.5" rx="1.1" fill="#3DDC84"/><rect x="8" y="19" width="2.2" height="4" rx="1.1" fill="#3DDC84"/><rect x="13.8" y="19" width="2.2" height="4" rx="1.1" fill="#3DDC84"/></svg>';
+const IOS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="1.8" width="12" height="20.4" rx="2.6"/><path d="M10.5 4.5h3M11 19h2"/></svg>';
+// REPLACE: platform icons
+document.getElementById('plats').innerHTML =
+  `<span class="plat">${ic('globe')}Web</span><span class="plat">${FLUTTER}Flutter</span><span class="plat">${ANDROID}Android</span><span class="plat">${IOS}iOS</span>`;
+
+/* ---------- Competitors ---------- */
+// REPLACE: one entry per competitor.
+//   k     : short key used for image files (img/<k>-icon.png, img/<k>-1.jpg ...), or null for a letter badge
+//   shots : number of screenshots in img/ for this key (from fetch_appstore_media.js), 0 if none
+//   f     : features as [iconKey, text]; iconKey comes from the P map above
+const COMPS = [
+  { n: 'Competitor A', k: null, shots: 0, url: 'https://example.com', tag: 'One-line description of what it does', os: ['Web', 'iOS', 'Android'], f: [
+    ['user', 'Sign in with email, Google or Apple'],
+    ['search', 'Search with filters and categories'],
+    ['bell', 'Push notifications for important events'],
+    ['card', 'In-app payments with saved cards'],
+    ['star', 'Ratings and reviews'] ] },
+  { n: 'Competitor B', k: null, shots: 0, url: 'https://example.com', tag: 'One-line description of what it does', os: ['iOS', 'Android'], f: [
+    ['phone', 'Phone sign-up with OTP'],
+    ['heart', 'Favourites list'],
+    ['chat', 'In-app chat'],
+    ['shield', 'Buyer or user protection'] ] },
+];
+const compByKey = key => COMPS.find(c => c.k === key || c.n === key);
+const badge = (c, cls) => c && c.k ? `<img class="${cls}" src="img/${c.k}-icon.png" alt="${c.n} icon">` : `<span class="${cls} lbadge" aria-hidden="true">${(c ? c.n : '?')[0]}</span>`;
+
+let LB_LIST = [], LB_I = 0;
+function openShot(list, i) {
+  LB_LIST = list; LB_I = i;
+  const lb = document.createElement('div');
+  lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+  lb.innerHTML = `<img alt=""><button type="button" class="x" id="lb-x">Close</button><button type="button" class="pv" id="lb-pv">‹</button><button type="button" class="nx" id="lb-nx">›</button><p></p>`;
+  const img = lb.querySelector('img'), cap = lb.querySelector('p');
+  const show = () => { const s = LB_LIST[LB_I]; img.src = s.src; img.alt = s.label; cap.textContent = `${s.label} (${LB_I + 1} of ${LB_LIST.length})`; };
+  const close = () => { lb.remove(); document.removeEventListener('keydown', onKey); };
+  const step = d => { LB_I = (LB_I + d + LB_LIST.length) % LB_LIST.length; show(); };
+  const onKey = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
+  lb.addEventListener('click', e => {
+    if (e.target === lb || e.target.id === 'lb-x') close();
+    if (e.target.id === 'lb-nx') step(1);
+    if (e.target.id === 'lb-pv') step(-1);
+  });
+  document.addEventListener('keydown', onKey);
+  document.body.append(lb); show(); lb.querySelector('#lb-x').focus();
+}
+
+(function () {
+  const wrap = document.getElementById('comps');
+  COMPS.forEach((c, ci) => {
+    const row = document.createElement('article');
+    row.className = 'crow';
+    const shots = c.k && c.shots
+      ? `<div class="shots" data-ci="${ci}">${Array.from({ length: c.shots }, (_, j) => `<button type="button" data-i="${j}"><img src="img/${c.k}-${j + 1}.jpg" alt="${c.n} screenshot ${j + 1}" loading="lazy"></button>`).join('')}</div>`
+      : `<div class="noshot">No screenshots yet. Run scripts/fetch_appstore_media.js and set <code>k</code> and <code>shots</code>.</div>`;
+    row.innerHTML = `<div class="cinfo">
+        <div class="chead">${badge(c, 'appicon')}<div><h3><a href="${c.url}" target="_blank" rel="noopener">${c.n}</a></h3><span class="tag">${c.tag}</span></div>
+          <div class="count"><b>${c.f.length}</b>features</div></div>
+        <div class="os">${c.os.map(o => `<span>${o}</span>`).join('')}</div>
+        <ul class="flist">${c.f.map(([k, t]) => `<li><span class="ib">${ic(k)}</span><span>${t}</span></li>`).join('')}</ul>
+      </div>${shots}`;
+    wrap.append(row);
+  });
+  wrap.addEventListener('click', e => {
+    const b = e.target.closest('.shots button');
+    if (!b) return;
+    const c = COMPS[+b.parentElement.dataset.ci];
+    const list = Array.from({ length: c.shots }, (_, j) => ({ src: `img/${c.k}-${j + 1}.jpg`, label: `${c.n}, screenshot ${j + 1}` }));
+    openShot(list, +b.dataset.i);
+  });
+})();
+
+/* ---------- Checklist ---------- */
+(function () {
+  // REPLACE: checklist rows [iconKey, feature] and, per competitor name, 1/0 for each row (1 only where verified)
+  const F = [
+    ['user', 'Social sign-in (Google / Apple)'], ['phone', 'Phone sign-up with OTP'], ['search', 'Search and filters'],
+    ['bell', 'Push notifications'], ['card', 'In-app payments'], ['star', 'Ratings and reviews'], ['chat', 'In-app chat'],
+  ];
+  const M = {
+    'Competitor A': [1,0,1,1,1,1,0],
+    'Competitor B': [0,1,0,1,0,0,1],
+  };
+  const names = Object.keys(M);
+  let h = `<thead><tr><th class="feat">Feature</th>${names.map(n => `<th>${badge(compByKey(n), 'thicon')}${n}</th>`).join('')}</tr></thead><tbody>`;
+  F.forEach(([k, f], i) => {
+    h += `<tr><td class="feat"><div>${ic(k)}${f}</div></td>${names.map(n => M[n][i] ? `<td class="y" title="${n}: yes">✓</td>` : `<td class="n" title="${n}: not seen">–</td>`).join('')}</tr>`;
+  });
+  document.getElementById('heat').innerHTML = h + '</tbody>';
+})();
+
+/* ---------- Mockups ---------- */
+(function () {
+  const sb = '<div class="sb"><span>9:41</span><span>●●● ▮</span></div>';
+  // REPLACE: bottom tabs for this product [iconKey, label]
+  const TABS = [['home', 'Home'], ['search', 'Search'], ['list', 'Activity'], ['wallet', 'Wallet'], ['user', 'Account']];
+  const tabs = on => `<div class="s-tabs">${TABS.map(([k, t]) => `<span class="${k === on ? 'on' : ''}">${ic(k)}${t}</span>`).join('')}</div>`;
+  const BRAND = (w = 46) => `<svg viewBox="0 0 86 65" style="width:${w}px;height:auto;color:var(--brand-indigo)"><use href="#logo"/></svg>`;
+  // REPLACE: 5-6 phone screens. seen = competitor names (or keys) whose pattern each screen follows.
+  const MOCKS = [
+    { t: 'Sign in', seen: ['Competitor A'], html: `${sb}<div class="sbody" style="justify-content:center;gap:10px">
+        <div style="display:grid;justify-items:center;gap:6px;margin-bottom:6px">${BRAND()}<div class="s-title" style="text-align:center">Welcome to {{PRODUCT}}</div><div class="s-sub">Sign in to continue</div></div>
+        <div class="s-btn">${GOOGLE}Continue with Google</div>
+        <div class="s-btn dark" style="color:#fff">${APPLE}Continue with Apple</div>
+        <div class="s-div">or</div>
+        <div class="s-btn pri">${ic('phone')}Continue with phone</div>
+        <div class="s-btn">${ic('mail')}Use email instead</div>
+        <div class="s-sub" style="text-align:center;margin-top:4px">By continuing you accept the Terms and Privacy Policy</div></div>`,
+      notes: ['Google and Apple sign-in on one tap', 'Phone number as the main sign-up path', 'Email as a fallback'] },
+    { t: 'Verify with a 4-digit code', seen: ['Competitor B'], html: `${sb}<div class="sbody">
+        <div style="color:var(--brand-indigo);transform:scaleX(-1);width:18px">${ic('arrowR')}</div>
+        <div class="s-title">Enter the code</div>
+        <div class="s-sub">We sent a 4-digit code to +•• ••• ••• 4821</div>
+        <div class="otp" style="margin-top:8px"><span class="f">7</span><span class="f">3</span><span class="c">9</span><span></span></div>
+        <div class="s-sub" style="text-align:center">Resend code in <b style="color:#B45700">0:42</b></div>
+        <div class="s-btn ind" style="margin-top:4px">Verify</div>
+        <div class="keypad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k => `<span>${k}</span>`).join('')}</div></div>`,
+      notes: ['Four boxes that fill as you type and auto-submit', 'Resend timer to stop code spam', 'Number pad opens by default'] },
+    { t: 'Home', seen: ['Competitor A'], html: `${sb}<div class="sbody">
+        <div style="display:flex;justify-content:space-between;align-items:center">${BRAND(34)}<span style="color:var(--brand-indigo)">${ic('bell')}</span></div>
+        <div class="s-search">${ic('search')}Search…</div>
+        <div class="chips"><span class="on">For you</span><span>Popular</span><span>New</span><span>Nearby</span></div>
+        <div class="cards2">
+          ${[['var(--brand-indigo)','Item one','$120','grid'],['var(--brand-orange)','Item two','$80','tag'],['#4A50A8','Item three','$45','img'],['#B45700','Item four','$210','star']].map(([c,t,p,k]) => `<div class="pcard"><div class="pimg" style="background:${c}">${ic(k)}</div><div class="t"><b>${t}</b><em>${p}</em></div></div>`).join('')}
+        </div></div>${tabs('home')}`,
+      notes: ['Search and quick filters on top', 'Cards with the key detail and price', 'Bottom tabs for the main areas'] },
+    { t: 'Detail and main action', seen: ['Competitor A', 'Competitor B'], html: `${sb}<div class="sbody">
+        <div class="hero-img">${ic('img')}<span class="ph">1 / 6 photos</span></div>
+        <div style="display:grid;gap:2px"><b style="font-size:12.5px">Item title goes here</b><span class="s-sub">Verified · 4.9 ★ · 120 reviews</span></div>
+        <div class="kv"><div><small>Price</small><b class="or">$120</b></div><div><small>Status</small><b>Available</b></div></div>
+        <div class="alert">${ic('broadcast')}Real-time update example</div>
+        <div class="bidsheet">
+          <div class="stepper"><span>−</span><b>1</b><span>+</span></div>
+          <div class="toggle">Notify me about changes <i></i></div>
+          <div class="s-btn pri">${ic('check')}Main action</div>
+        </div></div>`,
+      notes: ['Photos, title and trust signals first', 'Key numbers in two tiles', 'One clear main action button'] },
+    { t: 'Wallet and payments', seen: ['Competitor A'], html: `${sb}<div class="sbody">
+        <div class="s-title">Wallet</div>
+        <div class="bal"><small>Available balance</small><b>$1,250.00</b><div class="held"><span>On hold</span><b style="font-size:11px">$50.00</b></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="s-btn pri">${ic('plus')}Top up</div><div class="s-btn">${ic('out')}Withdraw</div></div>
+        <div class="s-btn" style="justify-content:space-between">${ic('card')}<span style="flex:1">Visa •••• 4242</span><span class="s-sub">Default</span></div>
+        <b style="font-size:11px;margin-top:2px">Recent activity</b>
+        <div class="txn">
+          <div><span class="ic">${ic('card')}</span><span>Payment<small>Order #1042</small></span><em class="neg">−$80</em></div>
+          <div><span class="ic">${ic('plus')}</span><span>Top up<small>Visa •••• 4242</small></span><em class="pos">+$500</em></div>
+          <div><span class="ic">${ic('check')}</span><span>Refund<small>Order #1031</small></span><em class="pos">+$25</em></div>
+        </div></div>${tabs('wallet')}`,
+      notes: ['Balance and held amount apart', 'Top up and withdraw in one tap', 'Full payment history'] },
+  ];
+  const wrap = document.getElementById('mocks');
+  MOCKS.forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'mock';
+    el.innerHTML = `<h3>${m.t}</h3><div class="phone" role="img" aria-label="Mockup: ${m.t}"><div class="scr">${m.html}</div></div>
+      <ol class="callouts">${m.notes.map((n, i) => `<li><span class="num">${i + 1}</span><span>${n}</span></li>`).join('')}</ol>
+      <div class="seenin">Pattern seen in ${m.seen.map(s => badge(compByKey(s), 'seenicon')).join('')}</div>`;
+    wrap.append(el);
+  });
+})();
+
+/* ---------- Flows ---------- */
+(function () {
+  const arrow = `<span class="arrow" aria-hidden="true">${ic('arrowR')}</span>`;
+  const methods = `<div class="viz"><span class="logo-pill" title="Google">${GOOGLE}</span><span class="logo-pill" title="Apple">${APPLE}</span><span class="logo-pill" title="Phone">${ic('phone')}</span><span class="logo-pill" title="Email">${ic('mail')}</span></div>`;
+  const otp = `<div class="viz"><div class="mini-otp"><span>7</span><span>3</span><span>9</span><span class="c"></span></div></div>`;
+  // REPLACE: keep the sign-up flow; rewrite the second flow for this product's core action.
+  // Each step: [iconKey, title, technical note, runsOnServer, optional mini visual]
+  const FLOWS = [
+    { t: 'Sign-up and login', icon: 'lock', s: [
+      ['user', 'Choose method', 'Google, Apple, phone or email', false, methods],
+      ['phone', 'Verify', '4-digit OTP by SMS, or email link', false, otp],
+      ['settings', 'Create profile', 'Name, password, language', false, ''],
+      ['key', 'Get tokens', 'Access token + refresh token', true, ''],
+      ['finger', 'Stay signed in', 'Refresh token rotates; Face ID / fingerprint unlock', true, ''] ] },
+    { t: 'Core action', icon: 'spark', s: [
+      ['check', 'User acts', 'App sends the request + idempotency key', false, ''],
+      ['shield', 'Validate', 'Signed in, allowed, input valid', true, ''],
+      ['server', 'Process', 'Business rules run on the server', true, ''],
+      ['broadcast', 'Update', 'New state pushed to every open screen', true, ''],
+      ['bell', 'Notify', 'Push or email to the people affected', false, ''] ] },
+  ];
+  const wrap = document.getElementById('flowwrap');
+  FLOWS.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'flow';
+    el.innerHTML = `<h3>${ic(f.icon)}${f.t}</h3><div class="steps">${f.s.map(([k, a, b, server, viz], i) => `${i ? arrow : ''}<div class="step${server ? ' alt' : ''}"><div class="top"><span class="big">${ic(k)}</span><span class="n">${i + 1}</span></div><b>${a}</b><small>${b}</small>${viz}</div>`).join('')}</div>`;
+    wrap.append(el);
+  });
+})();
+
+/* ---------- Modules ---------- */
+(function () {
+  // REPLACE: modules for this product. ex = small example preview (HTML); f = [iconKey, feature, technical note]
+  const MODS = [
+    { t: 'Login & sign-up', i: 'lock',
+      ex: `<span class="xb">${GOOGLE}Google</span><span class="xb" style="color:var(--fg)">${APPLE}Apple</span><span class="xb or">${ic('phone')}Phone</span><span class="xb">${ic('mail')}Email</span><div class="mini-otp"><span>4</span><span>8</span><span>2</span><span class="c"></span></div>`,
+      f: [
+      ['phone', 'Sign up with phone (4-digit OTP) or email', 'OTP via SMS provider; 5-min expiry; rate-limit per number and IP'],
+      ['user', 'Google and Apple sign-in', 'OAuth 2.0; Apple sign-in required on iOS when social login exists'],
+      ['key', 'Log in, forgot password, remember me', 'Short-lived JWT access token + rotating refresh token'],
+      ['out', 'Log out from all devices', 'Revoke all refresh tokens for the user'],
+      ['finger', 'Face ID / fingerprint unlock', 'Flutter local_auth; token kept in secure storage'] ] },
+    { t: 'Profile & roles', i: 'user',
+      ex: `<span class="xb">${ic('user')}Alex M.</span><span class="xb in">Member</span><span class="xb gd">${ic('check')}Verified</span><span class="xb">${ic('globe')}English</span>`,
+      f: [
+      ['users', 'Roles and permissions', 'Role flags on the user'],
+      ['settings', 'Profile, addresses, language, notification settings', 'Per-user preferences table'],
+      ['id', 'Identity verification where needed', 'KYC provider integration via webhook'] ] },
+    { t: 'Core feature', i: 'spark',
+      ex: `<span class="xb">Draft</span><span class="xs">${ic('arrowR')}</span><span class="xb or">Active</span><span class="xs">${ic('arrowR')}</span><span class="xb gd">Done</span>`,
+      f: [
+      ['plus', 'Create and edit the main item', 'Validated on the server, not just in the form'],
+      ['list', 'Clear states for each item', 'State machine on the server'],
+      ['broadcast', 'Live updates where it matters', 'WebSocket or server-sent events'] ] },
+    { t: 'Search & browse', i: 'search',
+      ex: `<span class="xb" style="flex:1;min-width:160px;color:var(--muted)">${ic('search')}Search…</span><span class="xb in">Popular</span><span class="xb">Newest</span><span class="xb">${ic('heart')}Saved</span>`,
+      f: [
+      ['search', 'Search with filters and categories', 'Full-text search index'],
+      ['heart', 'Favourites / saved items', 'User-item join table'],
+      ['bell', 'Saved searches with alerts', 'Stored query; job checks new items'] ] },
+    { t: 'Notifications', i: 'bell',
+      ex: `<span class="xb" style="flex:1;min-width:220px">${ic('bell')}<span>Example notification text</span></span><span class="xb gd">${ic('check')}Done</span>`,
+      f: [
+      ['bell', 'Push, in-app and email alerts', 'FCM (Android), APNs (iOS), email provider'],
+      ['list', 'In-app notification centre', 'Notifications table with read state'],
+      ['settings', 'Choose which alerts you get', 'Per-type opt-in in user preferences'] ] },
+    { t: 'Payments', i: 'card',
+      ex: `<span class="xb">${ic('card')}Visa •••• 4242</span><span class="xb">${ic('lock')}On hold $50</span><span class="xs">${ic('arrowR')}</span><span class="xb gd">${ic('check')}Paid</span>`,
+      f: [
+      ['card', 'Checkout with saved cards', 'Payment gateway + webhook confirmation'],
+      ['wallet', 'Wallet, refunds and history', 'Ledger table; every movement recorded'] ] },
+    { t: 'Trust & safety', i: 'shield',
+      ex: `<span class="xb" style="color:#C98A00">${ic('star')}4.8 · 126 reviews</span><span class="xb">${ic('flag')}Report</span><span class="xb">${ic('ban')}Block</span>`,
+      f: [
+      ['star', 'Ratings and reviews', 'One review per completed transaction'],
+      ['flag', 'Report and block', 'Moderation queue for admins'] ] },
+    { t: 'Admin panel (web)', i: 'grid',
+      ex: `<span class="xb">${ic('users')}Users 1,240</span><span class="xb or">${ic('doc')}8 to review</span><span class="xb" style="color:#C0392B">${ic('flag')}2 reports</span>`,
+      f: [
+      ['users', 'Manage users and content', 'Role-based admin access'],
+      ['log', 'Activity and audit log', 'Every admin action recorded'],
+      ['chart', 'Dashboard of key activity', 'Aggregated stats, refreshed every few minutes'] ] },
+  ];
+  const wrap = document.getElementById('mods');
+  MODS.forEach(m => {
+    const card = document.createElement('article');
+    card.className = 'mod';
+    card.innerHTML = `<header><span class="ico">${ic(m.i)}</span><h3>${m.t}</h3><span class="cnt">${m.f.length} features</span></header>
+      <div class="ex"><span class="lbl">Example</span>${m.ex}</div>
+      <ul>${m.f.map(([k, a, b]) => `<li><span class="ib">${ic(k)}</span><div><b>${a}</b><small>${b}</small></div></li>`).join('')}</ul>`;
+    wrap.append(card);
+  });
+})();
+</script>
