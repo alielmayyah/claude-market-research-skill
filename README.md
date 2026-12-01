@@ -62,6 +62,23 @@ Each argument is `key=<App Store id>` or `key=search:<term>[@country]`. Files ar
 SKILL.md                         instructions Claude follows
 assets/template.html             generic page with {{PLACEHOLDERS}} and REPLACE blocks
 scripts/fetch_appstore_media.js  App Store icon + screenshot downloader
+scripts/export_pdf.js            page -> PDF with headless Edge/Chrome (uses the page's print styles)
+scripts/sync-from-artifact.js    pulls design updates from a product page back into the template
+```
+
+### Export a PDF
+
+```bash
+node scripts/export_pdf.js ./research.html ./research.pdf
+```
+
+### Keep the template in sync with a real project
+
+If you improve a product's research page, you can push its styling and shared code (theme, icons, logos) back into the template. Product data is never copied.
+
+```bash
+node scripts/sync-from-artifact.js --source ../artifact/my-research.html --check   # preview
+node scripts/sync-from-artifact.js --source ../artifact/my-research.html           # apply
 ```
 
 ## Defaults you can override in your prompt

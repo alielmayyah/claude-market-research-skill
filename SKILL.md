@@ -58,13 +58,16 @@ Produce one visual research page for any product idea: what competitors do, what
 6. **Check and publish:**
    - Extract the `<script>` block and run `node --check` on it.
    - Publish with the Artifact tool, passing every `img/*` file in `files` on the first publish. Later publishes only need new or changed files.
-7. **Report briefly:** the link, what changed, and what wasn't verified (e.g. "I haven't viewed the rendered page", "smaller apps are from store listings").
+7. **Export a PDF** next to the page when the user wants one: `node scripts/export_pdf.js <page.html> <out.pdf>`. The template's `@media print` rules handle the layout. Re-export it after every change to the page.
+8. **Feed improvements back into the skill.** If you improved the design or shared code on a real project's page, run `node scripts/sync-from-artifact.js --source <page.html>`. It copies styles and the script code before the Competitors marker. Render code after that marker, such as a new panel or button, has to be ported into `template.html` by hand.
+9. **Report briefly:** the link, what changed, and what wasn't verified (e.g. "I haven't viewed the rendered page", "smaller apps are from store listings").
 
 ## Page sections (in order)
 
 1. Sticky top bar: logo, section links, Light / Dark / Auto switch (saved in localStorage inside try/catch).
 2. Hero: large logo, one-line title, platform icons.
-3. Competitors: one row per app with its icon, feature count, platform chips and icon feature list, plus a sideways-scrolling strip of every screenshot with a tap-to-enlarge lightbox (arrow keys page through).
+3. Competitors: one row per app with its icon, feature count, platform badges (Apple / Android / globe logos) and icon feature list, plus a sideways-scrolling strip of every screenshot with a tap-to-enlarge lightbox (arrow keys page through). A "View details" button opens a panel with all of that app's features, its checklist results, links and every screenshot in a grid.
+   - Mockups use real product photos where possible: freely licensed images from Wikimedia Commons (CC0 / CC BY / CC BY-SA), credited in the footer.
 4. Feature checklist: app icons in the header, feature icons in the rows, ✓ / – cells.
 5. Screen mockups: phone frames in brand colors with numbered notes.
 6. Core flows: icon steps, mini visuals (social logos, 4 OTP boxes) and arrows.
